@@ -60,3 +60,23 @@ mean_var_all_genes <- df |>
     arrange(readr::parse_number(gene))
 
 write.csv(mean_var_all_genes, "../results/mean_var_all_genes_summary_table.csv", row.names = TRUE)
+
+#violin plus points panel of my four genes
+df |> pivot_longer( 
+    cols = where(is.numeric),
+    names_to = "gene",
+    values_to = "count"
+  ) |>
+  filter(str_detect(gene, "(280|212|174|483)$")) |>
+  ggplot(aes(Genotype, count, fill = Microbiota)) +
+  geom_violin(alpha = 0.4, color = NA, position = position_dodge(0.8)) +
+  geom_point(aes(color = Microbiota), alpha = 0.6, size = 1.2,
+             position = position_jitterdodge(jitter.width = 0.08, dodge.width = 0.8)) +
+  scale_fill_viridis_d(end = 0.7) + scale_color_viridis_d(end = 0.7) +
+  facet_wrap(~ gene, scales = "free_y") +
+  labs(x = "Host genotype", y = "Read count",
+       title = "Stickleback gut RNA-seq",
+       subtitle = "Each point is one fish; violins show the full distribution") +
+  theme_minimal(base_size = 14) + theme(legend.position = "top")
+
+ggsave("../results/gene_panel.svg", width = 8, height = 6)
