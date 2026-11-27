@@ -22,3 +22,10 @@ summary_df <- df |>
     arrange(readr::parse_number(gene))
 
 summary_df
+#determining the 4 genes that vary the most
+four_highest_sd <- summary_df |>
+  slice_max(order_by = sd, n = 4)
+
+four_highest_sd
+#from this, we will be going for gene 280, 212, 174, and 483
+
