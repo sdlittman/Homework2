@@ -1,1 +1,24 @@
 #!/usr/bin/env Rscript
+library(tidyverse)
+
+#read in dataset
+df <- read_tsv("../data/Stickle_RNAseq.tsv")
+
+#inspecting the df
+summary_df <- df |>
+  pivot_longer( #making the table nice and readable (horizontal is ugly)
+    cols = where(is.numeric),
+    names_to = "gene",
+    values_to = "expression"
+  ) |>
+  group_by(gene) |>
+  summarise(
+    mean = mean(expression, na.rm = TRUE),
+    sd = sd(expression, na.rm = TRUE),
+    median = median(expression, na.rm = TRUE),
+    min = min(expression, na.rm = TRUE),
+    max = max(expression, na.rm = TRUE)
+  ) |>
+    arrange(readr::parse_number(gene))
+
+summary_df
