@@ -29,3 +29,17 @@ four_highest_sd <- summary_df |>
 four_highest_sd
 #from this, we will be going for gene 280, 212, 174, and 483
 
+#per group summary table output
+per_group_summary_table <- df |>
+  group_by(`Geno&Micro`) |> 
+  summarise(across(c(Gene280, Gene212, Gene174, Gene483),
+    list(
+    mean = ~mean(.x, na.rm = TRUE),
+    sd = ~sd(.x, na.rm = TRUE),
+    median = ~median(.x, na.rm = TRUE)
+    ))
+  )
+
+per_group_summary_table
+
+write.csv(per_group_summary_table, "../results/per_group_summary_table.csv", row.names = TRUE)
