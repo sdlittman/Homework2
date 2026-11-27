@@ -2,7 +2,7 @@
 library(tidyverse)
 
 #read in dataset
-df <- read_tsv("../data/Stickle_RNAseq.tsv")
+df <- read_tsv("../data/Stickle_RNAseq.tsv") |> rename(geno_micro = 'Geno&Micro')
 
 #inspecting the df
 summary_df <- df |>
@@ -31,7 +31,7 @@ four_highest_sd
 
 #per group summary table output
 per_group_summary_table <- df |>
-  group_by(`Geno&Micro`) |> 
+  group_by(geno_micro) |> 
   summarise(across(c(Gene280, Gene212, Gene174, Gene483),
     list(
     mean = ~mean(.x, na.rm = TRUE),
@@ -54,7 +54,9 @@ mean_var_all_genes <- df |>
   ) |>
   group_by(gene) |>
   summarise(
-    mean = mean(expression, na.rm = TRUE),
-    variance = var(expression, na.rm = TRUE)
+    mean = round(mean(expression, na.rm = TRUE), 2),
+    variance = round(var(expression, na.rm = TRUE), 2)
   ) |>
     arrange(readr::parse_number(gene))
+
+write.csv(mean_var_all_genes, "../results/mean_var_all_genes_summary_table.csv", row.names = TRUE)
