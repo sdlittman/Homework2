@@ -42,4 +42,19 @@ per_group_summary_table <- df |>
 
 per_group_summary_table
 
+#saving table
 write.csv(per_group_summary_table, "../results/per_group_summary_table.csv", row.names = TRUE)
+
+#writing table with mean and variance if all genes (modified inspecting df table)
+mean_var_all_genes <- df |>
+  pivot_longer(
+    cols = where(is.numeric),
+    names_to = "gene",
+    values_to = "expression"
+  ) |>
+  group_by(gene) |>
+  summarise(
+    mean = mean(expression, na.rm = TRUE),
+    variance = var(expression, na.rm = TRUE)
+  ) |>
+    arrange(readr::parse_number(gene))
