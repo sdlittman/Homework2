@@ -79,14 +79,13 @@ violin_plot <- df |> pivot_longer(
        subtitle = "Each point is one fish; violins show the full distribution") +
   theme_minimal(base_size = 14) + theme(legend.position = "top")
 
-ggsave("../results/gene_panel.svg", plot = violin_plot, width = 8, height = 6)
+ggsave("../results/violin_plot.svg", plot = violin_plot, width = 8, height = 6)
 
 #creating mean variance plot of panel of all genes
 mean_var_plot <- mean_var_all_genes |> 
   ggplot(aes(x = mean, y = variance)) +
   scale_y_log10(breaks = 10^(0:9), labels = scales::label_log()) + 
   scale_x_log10(breaks = 10^(0:9), labels = scales::label_log()) +
-  guide_axis_logticks() +
   geom_point(alpha = 0.6, size = 1.2) +
   geom_abline(slope = 1, intercept = 0, color = "red", linetype = "dashed") +
   scale_fill_viridis_d(end = 0.7) + scale_color_viridis_d(end = 0.7) +
@@ -94,6 +93,13 @@ mean_var_plot <- mean_var_all_genes |>
        title = "Mean vs Variance of Stickleback gut RNA-seq",
        subtitle = "Each point represents one gene",
        caption = "Red dashed line indicates mean = variance (Poisson expectation)") +
-   theme_classic(base_size = 14) + theme(legend.position = "top")
+   theme_classic(base_size = 14) + 
+   annotation_logticks(sides = "bl",
+     outside = TRUE,
+     short = unit(0.08, "cm"),
+     mid = unit(0.15, "cm"),
+     long = unit(0.25, "cm")) +
+   coord_cartesian(clip = "off") +
+   theme(legend.position = "top")
 
-mean_var_plot
+ggsave("../results/mean_var_plot.svg", plot = mean_var_plot, width = 8, height = 6)
