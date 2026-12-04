@@ -25,7 +25,7 @@ Homework2/
 ├── README.md              <- you are here
 ├── environment.yml        <- conda environment (exact versions)
 ├── data/
-│   └── gene_counts.tsv    <- 80 fish x 600 genes, raw counts
+│   └── Stickle_RNAseq.tsv    <- 80 fish x 600 genes, raw counts
 ├── scripts/
 │   └── analyze_stickleback.R   <- script to generate figures in results
 └── results/
@@ -41,3 +41,10 @@ Recreate the exact environment with:
 conda env create -f environment.yml
 conda activate homework2
 ```
+
+
+## Reproducing the results
+'''bash
+# 1. After cloning repo, run the following:
+Rscript analyze_stickleback.R
+'''
