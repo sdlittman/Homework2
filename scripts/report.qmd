@@ -1,0 +1,123 @@
+---
+title: "Homework 2, stickleback analysis"
+author: "Sam Littman"
+date: "2026-12-04"
+format: "html"
+---
+
+Note: ensure conda env is activated prior to rendering qmd.
+
+```{r}
+#| label: setup r
+#| include: false
+#Load tidyverse, add dataset and transform
+library(tidyverse)
+df <- read_tsv("../data/Stickle_RNAseq.tsv") |> rename(geno_micro = 'Geno&Micro')
+pivot_df <- df |>
+  pivot_longer( #making the table nice and readable (horizontal is ugly)
+    cols = where(is.numeric),
+    names_to = "gene",
+    values_to = "expression"
+  )
+```
+##Introduction
+Stickleback are small fish that are model species commonly used in genetic studies. This study examines gene expression across two different genomes and microbiome conditions. For this report, a total of `{r} n_distinct(df$Individual)` individual stickleback fish were analyzed using RNAseq data. The dataset contains `{r} n_distinct(df$geno_micro)` genotype-microbiome combinations, with each genome and microbiome condition crossed and examined. To analyze the affect of microbiome on each respective genome's gene expression levels, `{r} n_distinct(pivot_df$gene)` genes were measured for each individual.
+
+```{r}
+#| label: df creation for summary and plots
+#| include: false
+summary_df <- df |>
+  pivot_longer( #making the table nice and readable (horizontal is ugly)
+    cols = where(is.numeric),
+    names_to = "gene",
+    values_to = "expression"
+  ) |>
+  group_by(gene) |>
+  summarise(
+    mean = mean(expression, na.rm = TRUE),
+    sd = sd(expression, na.rm = TRUE),
+    median = median(expression, na.rm = TRUE),
+    min = min(expression, na.rm = TRUE),
+    max = max(expression, na.rm = TRUE)
+  ) |>
+    arrange(readr::parse_number(gene))
+
+four_highest_sd <- summary_df |>
+  slice_max(order_by = sd, n = 4)
+
+mean_var_all_genes <- df |>
+  pivot_longer(
+    cols = where(is.numeric),
+    names_to = "gene",
+    values_to = "expression"
+  ) |>
+  group_by(gene) |>
+  summarise(
+    mean = round(mean(expression, na.rm = TRUE), 2),
+    variance = round(var(expression, na.rm = TRUE), 2)
+  ) |>
+    arrange(readr::parse_number(gene))
+```
+
+For this analysis, the four genes with the highest observed variance were selected for further investigation: `r paste(unique(four_highest_sd$gene)[1:4], collapse = ", ")`. The expression levels of these genes were compared across the different genotype-microbiome combinations.
+
+##Analysis
+```{r}
+#| label: fig-violin-plot
+#| fig-cap: "Violin plots of the four genes with the highest variance across genotype-microbiome combinations."
+#| echo: false
+
+violin_plot <- df |> pivot_longer( 
+    cols = where(is.numeric),
+    names_to = "gene",
+    values_to = "count"
+  ) |>
+  filter(str_detect(gene, "(280|212|174|483)$")) |>
+  ggplot(aes(Genotype, count, fill = Microbiota)) +
+  geom_violin(alpha = 0.4, color = NA, position = position_dodge(0.8)) +
+  geom_point(aes(color = Microbiota), alpha = 0.6, size = 1.2,
+             position = position_jitterdodge(jitter.width = 0.08, dodge.width = 0.8)) +
+  scale_fill_viridis_d(end = 0.7) + scale_color_viridis_d(end = 0.7) +
+  facet_wrap(~ gene, scales = "free_y", axes = "all_x") +
+  labs(x = "Host genotype", y = "Read count") +
+  theme_minimal(base_size = 14) + theme(legend.position = "top")
+
+violin_plot
+```
+
+As shown in @fig-violin-plot, there are clear differences in gene expression levels across the different genotype-microbiome combinations. Most significantly, there are large observed differences between host genotypes for these four genes, with clear variation between individuals showcased as stretched violin plots within genotype B. There are more subtle differences between microbiome conditions, especially exemplified in `r paste(unique(four_highest_sd$gene)[1], collapse = ", ")`. Together, the distribution of read counts indicates that both host genotype and microbiome composition can influence gene expression in stickleback fish. Further statistical analysis would be necessary to quantify these effects and determine their significance.
+
+```{r}
+#| label: fig-mean-var-plot
+#| fig-cap: "Mean vs variance of read counts for all genes in the stickleback RNA-seq dataset. Each point represents one gene, with the red dashed line indicating the Poisson expectation of mean = variance."
+#| echo: false
+
+mean_var_plot <- mean_var_all_genes |> 
+  ggplot(aes(x = mean, y = variance)) +
+  scale_y_log10(breaks = 10^(0:9), labels = scales::label_log()) + 
+  scale_x_log10(breaks = 10^(0:9), labels = scales::label_log()) +
+  geom_point(alpha = 0.6, size = 1.2) +
+  geom_abline(slope = 1, intercept = 0, color = "red", linetype = "dashed") +
+  scale_fill_viridis_d(end = 0.7) + scale_color_viridis_d(end = 0.7) +
+  labs(x = "Mean read count (log scale)", y = "Variance of read counts (log scale)",
+       title = "Mean vs Variance of Stickleback gut RNA-seq",
+       subtitle = "Each point represents one gene",
+       caption = "Red dashed line indicates mean = variance (Poisson expectation)") +
+   theme_classic(base_size = 14) + 
+   annotation_logticks(sides = "bl",
+     outside = TRUE,
+     short = unit(0.08, "cm"),
+     mid = unit(0.15, "cm"),
+     long = unit(0.25, "cm")) +
+   coord_cartesian(clip = "off") +
+   theme(legend.position = "top")
+
+mean_var_plot
+```
+
+P(X = x) = \frac{\lambda^x e^{-\lambda}}{x!}
+
+@fig-mean-var-plot shows the relationship between mean and variance of read counts for all genes in the stickleback RNA-seq dataset. Each point represents one gene, with the red dashed line indicating the Poisson expectation, under which the mean and variance are equal ($E(X) = \mathrm{Var}(X) = \lambda$). The majority of genes fall above this line, indicating overdispersion, whereby read counts exhibit greater variability than would be expected under a Poisson distribution. This suggests that factors beyond random sampling, including biological variation associated with microbiota composition or host genotype, may be influencing gene expression in these samples.
+
+##Methods
+Analysis done in R using the tidyverse package. Data was read in from a tab-separated values file parsed from the original dataset, and transformed into a long format for analysis. Summary statistics were calculated for each gene, and the four genes with the highest variance were selected for further investigation. Violin plots were generated to visualize the distribution of read counts across genotype-microbiome combinations, and a mean-variance plot was created to assess the relationship between mean and variance of read counts for all genes. All code and figures are available in github repository: https://github.com/sdlittman/Homework2
