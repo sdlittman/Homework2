@@ -73,7 +73,7 @@ violin_plot <- df |> pivot_longer(
   geom_point(aes(color = Microbiota), alpha = 0.6, size = 1.2,
              position = position_jitterdodge(jitter.width = 0.08, dodge.width = 0.8)) +
   scale_fill_viridis_d(end = 0.7) + scale_color_viridis_d(end = 0.7) +
-  facet_wrap(~ gene, scales = "free_y") +
+  facet_wrap(~ gene, scales = "free_y", axes = "all_x") +
   labs(x = "Host genotype", y = "Read count",
        title = "Stickleback gut RNA-seq",
        subtitle = "Each point is one fish; violins show the full distribution") +
