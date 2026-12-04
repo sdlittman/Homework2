@@ -39,12 +39,11 @@ Recreate the exact environment with:
 
 ```bash
 conda env create -f environment.yml
-conda activate homework2
-```
+conda activate homework```
 
 
 ## Reproducing the results
-'''bash
+```bash
 # 1. After cloning repo, run the following:
 Rscript analyze_stickleback.R
-'''
+```
