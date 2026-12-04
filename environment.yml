@@ -1,0 +1,6 @@
+name: homework2
+channels:
+  - conda-forge
+dependencies:
+  - r-tidyverse
+prefix: /Users/littman/miniforge3/envs/homework2
